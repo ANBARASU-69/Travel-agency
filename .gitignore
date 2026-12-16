@@ -1,0 +1,4 @@
+data/wayfarer.db*
+data/outbox.log
+node_modules/
+.env

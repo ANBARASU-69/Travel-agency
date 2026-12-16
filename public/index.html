@@ -1,0 +1,709 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wayfarer Holidays</title>
+<meta name="claude:search" content="A travel agency web app. Browse eleven holiday packages across India and abroad, filter by category, budget and duration, read the day-by-day itinerary, and book a trip with a traveller form and live price total. Bookings are listed under My bookings. Looks like a holiday booking site such as MakeMyTrip or Thomas Cook.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky top bar, compact search hero, filter bar, card grid; trip detail and booking live in one modal with itinerary left and booking panel right. */
+:root{
+  --bg:#080808; --surface:#131513; --ink:#F2F2EE; --muted:#A3AAA4; --line:#272D28;
+  --accent:#E8153C; --accent-ink:#FFFFFF; --pop:#FF4D6A; --pop-ink:#FFFFFF;
+  --green:#0F6B3E; --green-ink:#D9FBE8;
+  --ok:#34D399; --bad:#FF6B6B; --shade:rgba(0,0,0,.78); color-scheme:dark;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+/* One dark theme by design: black ground, red for actions, dark green for structure. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:2px solid var(--accent)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding-block:10px}
+@media (max-width:520px){.nav a{padding:7px 9px;font-size:.9rem}.nav{gap:0}}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.15rem;color:var(--ink);text-decoration:none}
+.brand svg{width:28px;height:28px;color:var(--accent)}
+.nav{display:flex;gap:4px}
+.nav a{padding:8px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500;display:flex;gap:8px;align-items:center}
+.nav a[aria-current="page"]{color:var(--green-ink);background:var(--green)}
+.count{background:var(--pop);color:var(--pop-ink);border-radius:99px;font-size:.75rem;font-weight:700;padding:0 7px;min-width:20px;text-align:center}
+
+.hero{padding-block:36px 8px}
+.hero h1,.hero h2{font-size:clamp(1.9rem,5vw,3rem);font-weight:800;max-width:18ch}
+.founder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center;padding-block:36px 8px}
+.founder h1{font-size:clamp(2.4rem,7vw,4rem);font-weight:800;background:linear-gradient(90deg,#FFFFFF 10%,#FF4D6A 90%);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+.founder .role{font-family:var(--display);font-size:clamp(1rem,2.6vw,1.4rem);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:6px 0 16px}
+.founder p{color:var(--muted);max-width:56ch;margin:0 0 14px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 20px;list-style:none}
+.fchips li{background:var(--green);color:var(--green-ink);border-radius:99px;padding:4px 12px;font-size:.85rem;font-weight:500}
+.blob{justify-self:center;width:min(100%,320px);aspect-ratio:5/7;border:6px solid var(--pop);box-shadow:0 0 38px rgba(255,45,85,.7),inset 0 0 18px rgba(255,45,85,.35);border-radius:58% 42% 55% 45%/48% 56% 44% 52%;overflow:hidden;background:var(--surface)}
+.blob img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+a.btn{text-decoration:none;display:inline-block;text-align:center}
+.btn{transition:box-shadow .2s ease,filter .2s ease,transform .1s ease}
+.btn:hover{box-shadow:0 6px 22px rgba(255,45,85,.5);filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn.ghost:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);filter:none}
+.chip{transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--pop)}
+.nav a:hover{color:var(--ink)}
+.card{position:relative}
+.card:hover{border-color:var(--accent)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,45,85,.2),transparent 60%)}
+.card:hover::after{opacity:1}
+.card .art img,.card .art svg{transition:transform .5s ease}
+.sec{padding-block:8px 40px}
+.sec>h2{font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;margin-bottom:6px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.deal{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:96px minmax(0,1fr);min-width:0}
+.deal .th{position:relative;min-height:110px}
+.deal .th img,.deal .th svg{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.deal .db{padding:10px 12px;display:grid;gap:4px;min-width:0;align-content:start}
+.off{background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.75rem;border-radius:99px;padding:2px 8px;justify-self:start;width:fit-content}
+.flt{position:absolute;left:10px;bottom:10px}
+s{color:var(--muted);font-weight:400;margin-right:6px}
+.heart{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1.1rem;cursor:pointer;z-index:2}
+.heart[aria-pressed="true"]{background:var(--accent)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
+.why div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.why b{display:block;margin-bottom:4px;font-family:var(--display);font-size:1.05rem}
+.why span{color:var(--muted);font-size:.92rem}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:10px}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{color:var(--muted);margin:8px 0 0}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:14px}
+.rvlist{display:grid;gap:10px;align-content:start}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-wrap:anywhere}
+.rcard .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot-site{border-top:2px solid var(--accent);background:var(--surface);position:relative;z-index:1}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:24px;padding-block:28px}
+.fgrid h3{font-size:1rem;margin-bottom:8px}
+.fgrid a{color:var(--muted);text-decoration:none;display:block;padding:2px 0}
+.fgrid a:hover{color:var(--ink)}
+.fgrid p{color:var(--muted);margin:0 0 6px}
+.bgpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:4px 16px;color:var(--muted);font-size:.85rem}
+.bgpick .chip{padding:4px 12px;font-size:.85rem}
+.copy{border-top:1px solid var(--line);padding-block:14px;color:var(--muted);font-size:.85rem}
+@media (max-width:800px){.rv{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:minmax(0,1fr)}}
+#cats{scroll-margin-top:90px}
+@keyframes morph{0%{border-radius:58% 42% 55% 45%/48% 56% 44% 52%}100%{border-radius:44% 56% 42% 58%/56% 44% 58% 42%}}
+@media (prefers-reduced-motion:no-preference){.blob{animation:morph 9s ease-in-out infinite alternate}}
+@media (max-width:800px){.founder{grid-template-columns:minmax(0,1fr)}}
+.hero p{color:var(--muted);max-width:56ch;margin:10px 0 18px}
+.search{display:flex;gap:8px;max-width:520px}
+.search input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+
+.filters{display:grid;gap:14px;padding-block:20px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl label,.lbl{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ctl select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.ctl input[type=range]{width:min(260px,70vw);accent-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:flex-end}
+.meta{display:flex;justify-content:space-between;align-items:baseline;padding-block:14px 10px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;padding-bottom:56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .art{aspect-ratio:5/3;position:relative;background:var(--line);overflow:hidden}
+.art svg{display:block;width:100%;height:100%}
+.tag{position:absolute;left:10px;top:10px;background:var(--green);color:var(--green-ink);font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px}
+.card .cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:1.15rem}
+.place{color:var(--muted);font-size:.9rem}
+.facts{display:flex;gap:12px;color:var(--muted);font-size:.88rem;flex-wrap:wrap}
+.star{color:var(--pop);font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto;padding-top:10px}
+.price{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1}
+.price small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted);margin-bottom:3px}
+.btn{border:0;border-radius:10px;padding:11px 18px;background:linear-gradient(135deg,#F0183F,#B50F2B);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 14px}
+.btn.block{width:100%}
+.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
+
+.overlay{position:fixed;inset:0;z-index:40;background:var(--shade);display:flex;align-items:flex-start;justify-content:center;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.panel{background:var(--surface);border-radius:16px;width:100%;max-width:980px;margin:auto;overflow:hidden}
+.m-art{height:250px;position:relative}
+.m-art img{object-position:center 62%}
+.m-art svg{width:100%;height:100%;display:block}
+.x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);cursor:pointer;font-size:1.1rem}
+.m-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:28px;padding:24px}
+.m-main{display:grid;gap:14px;align-content:start}
+.m-main h2{font-size:1.8rem;font-weight:800}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.days li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.days .d{font-weight:700;color:var(--ok);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.days b{display:block}
+.days span{color:var(--muted)}
+.inc{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.inc li{background:var(--bg);border-radius:8px;padding:5px 10px;font-size:.88rem}
+.m-side{background:var(--bg);border-radius:12px;padding:18px;align-self:start;display:grid;gap:12px}
+.m-side h3{font-size:1.15rem}
+.m-side label{font-size:.82rem;font-weight:700;color:var(--muted);display:block;margin-top:4px}
+.m-side input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--bad);font-size:.8rem;min-height:1em;display:block}
+.sum{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum .t{font-weight:700;font-size:1.1rem}
+.fine{font-size:.8rem;color:var(--muted);margin:0}
+.ok{color:var(--ok);font-weight:700}
+.big{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.04em}
+
+.bk-list{display:grid;gap:12px;padding-block:20px 56px}
+.bk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+.bk h3{font-size:1.05rem}
+.bk .sub{color:var(--muted);font-size:.9rem}
+.pill{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bg)}
+.pill.c{color:var(--ok)} .pill.x{color:var(--bad)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-weight:500;max-width:90vw}
+
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.art img,.m-art img{width:100%;height:100%;object-fit:cover;display:block}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:56px}
+.cinfo{display:grid;gap:10px;align-content:start}
+.ccard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.ccard .lbl{grid-column:1/-1}
+.ccard strong{min-width:0;overflow-wrap:anywhere}
+.enq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:10px;align-content:start}
+.enq label{font-size:.82rem;font-weight:700;color:var(--muted);display:block}
+.enq input,.enq select,.enq textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:4px}
+@media (max-width:800px){
+  .cgrid{grid-template-columns:minmax(0,1fr)}
+  .m-body{grid-template-columns:minmax(0,1fr);padding:18px}
+  .m-art{height:150px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .card{transition:transform .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(255,45,85,.28)}
+  .card:hover .art img,.card:hover .art svg{transform:scale(1.07)}
+}
+</style>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#trips">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M21 11l-3 8-8 2 3-8z" fill="currentColor" stroke="none"/></svg>
+      Wayfarer Holidays
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#trips" id="nav-trips">Trips</a>
+      <a href="#bookings" id="nav-bookings">My bookings <span class="count" id="bk-count" hidden>0</span></a>
+      <a href="#contact" id="nav-contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="view-trips">
+    <div class="wrap">
+      <section class="founder" aria-labelledby="f-title">
+        <div class="f-text">
+          <h1 id="f-title">Anbarasu P</h1>
+          <div class="role">Founder, Wayfarer Holidays</div>
+          <p>I started Wayfarer Holidays to make planning a trip as simple as choosing where to go. Every package shows its day-by-day plan and its per-person price up front, so you know exactly what you are booking before you commit. Tell us where you want to go and we will take care of the rest.</p>
+          <ul class="fchips"><li>Clear per-person pricing</li><li>Day-by-day itineraries</li><li>Hand-picked routes</li></ul>
+          <div class="row">
+            <button class="btn" data-scroll="#cats">Browse trips</button>
+            <a class="btn ghost" href="#contact">Contact us</a>
+          </div>
+        </div>
+        <div class="blob"><img src="photos/founder.jpg" alt="Portrait of Anbarasu P, founder of Wayfarer Holidays"></div>
+      </section>
+
+      <section class="sec" aria-labelledby="d-title">
+        <h2 id="d-title">Winter deals</h2>
+        <p class="fine">Sample offers for this demo. Prices shown already include the discount.</p>
+        <div class="dgrid" id="dgrid"></div>
+      </section>
+
+      <div class="hero">
+        <h2>Book a trip in under two minutes.</h2>
+        <p>Pick a package, read the day-by-day plan and reserve your dates. Prices are per person, and 5% GST is added at checkout.</p>
+        <div class="search">
+          <input id="q" type="search" placeholder="Search by trip or place, e.g. Kerala" aria-label="Search trips">
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="row" id="cats" role="group" aria-label="Category"></div>
+        <div class="bar">
+          <div class="ctl">
+            <span class="lbl">Where</span>
+            <div class="row" id="regions" role="group" aria-label="Region"></div>
+          </div>
+          <div class="ctl">
+            <label for="budget">Budget per person: <span id="budget-out"></span></label>
+            <input id="budget" type="range" min="10000" max="130000" step="5000" value="130000">
+          </div>
+          <div class="ctl">
+            <label for="dur">Duration</label>
+            <select id="dur">
+              <option value="any">Any length</option>
+              <option value="short">Up to 4 days</option>
+              <option value="mid">5 to 6 days</option>
+              <option value="long">7 days or more</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <label for="sort">Sort by</label>
+            <select id="sort">
+              <option value="popular">Top rated</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="short">Shortest first</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta"><span id="result-count" aria-live="polite"></span></div>
+      <div class="grid" id="grid"></div>
+
+      <section class="sec" aria-labelledby="w-title">
+        <h2 id="w-title">Why Wayfarer</h2>
+        <div class="why">
+          <div><b>Prices up front</b><span>Every trip shows its per-person price. GST is added only at checkout.</span></div>
+          <div><b>Plans you can read first</b><span>Open any trip to see the full day-by-day itinerary and what is included.</span></div>
+          <div><b>Hand-picked routes</b><span>Eleven trips across India and abroad, each built as one simple package.</span></div>
+          <div><b>A planner to talk to</b><span>Questions before or after you book? Reach us on the Contact page.</span></div>
+        </div>
+      </section>
+
+      <section class="sec faq" aria-labelledby="q-title">
+        <h2 id="q-title">Questions, answered</h2>
+        <details><summary>How is the price worked out?</summary><p>Prices are per person. Children under 12 pay 70% of the adult price, and 5% GST is added at checkout. The total updates as you change the number of travellers.</p></details>
+        <details><summary>How far ahead can I book?</summary><p>Choose a travel date at least 7 days from today.</p></details>
+        <details><summary>What is included in a trip?</summary><p>Each trip page lists what is included. Anything that is not listed there is not part of the package.</p></details>
+        <details><summary>Can I cancel or change a booking?</summary><p>You can cancel from My bookings. To change dates or ask about refunds, use the Contact page.</p></details>
+        <details><summary>Is payment taken online?</summary><p>Not in this demo version. Confirming a booking saves it on this device and nothing is charged.</p></details>
+        <details><summary>Where are my bookings and saved trips kept?</summary><p>In this browser, on this device. They will not appear on another phone or computer.</p></details>
+      </section>
+
+      <section class="sec" aria-labelledby="r-title">
+        <h2 id="r-title">Traveller reviews</h2>
+        <p class="fine">Reviews are written by visitors and saved on this device only.</p>
+        <div class="rv">
+          <div class="rvlist" id="rvlist"></div>
+          <form id="rvf" class="enq" novalidate>
+            <h3>Share your trip</h3>
+            <div><label for="r-name">Your name</label><input id="r-name" autocomplete="name"><span class="err" id="re-name"></span></div>
+            <div><label for="r-trip">Trip</label><select id="r-trip"></select></div>
+            <div><label for="r-rate">Rating</label><select id="r-rate"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div>
+            <div><label for="r-msg">Your review</label><textarea id="r-msg" rows="4"></textarea><span class="err" id="re-msg"></span></div>
+            <button class="btn" type="submit">Post review</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-bookings" hidden>
+    <div class="wrap">
+      <div class="hero"><h1>My bookings</h1><p>Your reservations, with live status from our team.</p></div>
+      <div class="bk-list" id="bk-list"></div>
+      <form id="lk" class="enq" novalidate style="max-width:520px;margin:0 0 40px"><h3>Booked on another device?</h3>
+        <p class="fine">Enter the reference from your confirmation and the email you booked with.</p>
+        <div><label for="lk-id">Booking reference</label><input id="lk-id" placeholder="WH-ABC123" autocomplete="off"></div>
+        <div><label for="lk-email">Email</label><input id="lk-email" type="email" autocomplete="email"></div>
+        <span class="err" id="lk-err"></span><button class="btn sm" type="submit">Find booking</button></form>
+      <p class="fine" style="margin-top:-36px;padding-bottom:48px">Need to change or cancel a trip? <a href="#contact" style="color:var(--pop)">Contact us</a>.</p>
+    </div>
+  </section>
+
+  <section id="view-contact" hidden>
+    <div class="wrap">
+      <div class="hero"><h1>Talk to a trip planner.</h1><p>Call, message or send an enquiry. We reply within one working day.</p></div>
+      <div class="cgrid">
+        <div class="cinfo">
+          <div class="ccard"><span class="lbl">Phone</span><strong>+91 80 4000 0000</strong><button class="btn ghost sm" data-copy="+91 80 4000 0000">Copy</button></div>
+          <div class="ccard"><span class="lbl">WhatsApp</span><strong>+91 98000 00000</strong><button class="btn ghost sm" data-copy="+91 98000 00000">Copy</button></div>
+          <div class="ccard"><span class="lbl">Email</span><strong>hello@wayfarerholidays.example</strong><button class="btn ghost sm" data-copy="hello@wayfarerholidays.example">Copy</button></div>
+          <div class="ccard"><span class="lbl">Office</span><strong>Wayfarer Holidays, 1st Floor, Trade Centre, Main Road</strong></div>
+          <div class="ccard"><span class="lbl">Hours</span><strong>Mon to Sat, 10:00 to 19:00 IST</strong></div>
+          <p class="fine">Sample contact details for this demo. Replace them with the agency’s real ones.</p>
+        </div>
+        <form id="enq" class="enq" novalidate>
+          <h3>Send an enquiry</h3>
+          <div><label for="c-name">Your name</label><input id="c-name" autocomplete="name"><span class="err" id="ce-name"></span></div>
+          <div><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email"><span class="err" id="ce-email"></span></div>
+          <div><label for="c-trip">Trip you’re interested in</label><select id="c-trip"></select></div>
+          <div><label for="c-msg">Message</label><textarea id="c-msg" rows="4"></textarea><span class="err" id="ce-msg"></span></div>
+          <button class="btn" type="submit">Send enquiry</button>
+          <p class="fine" id="enq-note">We reply within one working day.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot-site">
+  <div class="wrap">
+    <div class="fgrid">
+      <div><h3>Wayfarer Holidays</h3><p>Holiday packages across India and abroad, with the plan and the price shown up front.</p></div>
+      <div><h3>Explore</h3><a href="#trips">Trips</a><a href="#bookings">My bookings</a><a href="#contact">Contact</a></div>
+      <div><h3>Reach us</h3><p>+91 80 4000 0000</p><p>hello@wayfarerholidays.example</p><p>Mon to Sat, 10:00 to 19:00 IST</p></div>
+    </div>
+    <div class="bgpick" role="group" aria-label="Background animation"><span>Background</span>
+      <button class="chip" data-bg="stars" aria-pressed="true">Constellation</button>
+      <button class="chip" data-bg="aurora" aria-pressed="false">Aurora</button>
+      <button class="chip" data-bg="routes" aria-pressed="false">Flight routes</button>
+      <button class="chip" data-bg="off" aria-pressed="false">Off</button>
+    </div>
+    <div class="copy">&copy; 2026 Wayfarer Holidays. Prices, ratings, offers and contact details are sample data for this demo.</div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+let PKGS=[];
+async function api(url,body){const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};let r;try{r=await fetch(url,o)}catch(e){throw new Error('Cannot reach the server. Check your connection and try again.')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong.');return d}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₹'+Number(n).toLocaleString('en-IN');
+const CATS=['All','Beach','Mountains','Heritage','City','Nature'];
+const REGIONS=['All','India','International'];
+const state={cat:'All',region:'All',budget:130000,dur:'any',sort:'popular',q:'',saved:false};
+
+/* scenes */
+const SKY={beach:['#FFE3B8','#FF9F7A'],mountain:['#CFE4F5','#F4F9FC'],desert:['#FFD58A','#F08A5D'],city:['#1E3A5F','#F4A56B'],backwater:['#D9F0D2','#F6FBE9'],forest:['#BFE3C0','#EAF6D8']};
+let sid=0;
+function scene(t,label){
+  const id='sg'+(++sid),[c1,c2]=SKY[t];let s='';
+  if(t==='beach')s='<circle cx="290" cy="90" r="34" fill="#FFF3C9"/><rect y="140" width="400" height="70" fill="#2AA6B5"/><path d="M0 152q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V175H0z" fill="#6CCBD3" opacity=".7"/><rect y="195" width="400" height="45" fill="#F1D9A5"/><path d="M60 205q-6-50 10-80" stroke="#5B3B22" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 125q-30-5-42 15M70 125q10-25 40-22M70 125q30-5 40 18" stroke="#1F7A4D" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  if(t==='mountain')s='<circle cx="80" cy="60" r="22" fill="#fff" opacity=".9"/><polygon points="0,220 110,90 190,170 270,70 400,210 400,240 0,240" fill="#5F7C99"/><polygon points="270,70 238,112 262,104 276,122 296,100 312,112" fill="#fff"/><polygon points="110,90 88,120 108,112 122,126 140,106" fill="#fff"/><polygon points="0,240 0,190 120,170 240,200 400,175 400,240" fill="#2F4A63"/>';
+  if(t==='desert')s='<circle cx="300" cy="80" r="30" fill="#FFF1B8"/><path d="M0 190Q100 140 200 185T400 170V240H0z" fill="#D9743F"/><g fill="#8E3F1F"><rect x="60" y="150" width="70" height="36"/><rect x="60" y="140" width="10" height="10"/><rect x="78" y="140" width="10" height="10"/><rect x="96" y="140" width="10" height="10"/><rect x="114" y="140" width="10" height="10"/><rect x="90" y="118" width="14" height="32"/><polygon points="90,118 97,106 104,118"/></g><path d="M0 215Q120 175 240 212T400 200V240H0z" fill="#B85A2E"/>';
+  if(t==='city'){s='<circle cx="320" cy="70" r="26" fill="#FFD9A0"/>';for(let i=0;i<10;i++){const h=60+((i*37)%80),x=i*42-4;s+=`<rect x="${x}" y="${240-h}" width="34" height="${h}" fill="#0F2238"/>`;for(let j=0;j<Math.floor(h/22);j++)s+=`<rect x="${x+7}" y="${240-h+8+j*20}" width="6" height="8" fill="#FFD27A" opacity="${(i+j)%3?'.9':'.3'}"/><rect x="${x+20}" y="${240-h+8+j*20}" width="6" height="8" fill="#FFD27A" opacity="${(i*j)%2?'.9':'.35'}"/>`}}
+  if(t==='backwater')s='<rect y="150" width="400" height="90" fill="#4FA98A"/><path d="M0 175h400M0 200h400M0 222h400" stroke="#8FD3B8" stroke-width="2" opacity=".7"/><path d="M120 165h150l-14 20H134z" fill="#7A4A2A"/><path d="M135 165q60-36 120 0z" fill="#E8C27A"/><path d="M40 160q-4-50 10-86M350 160q4-55-12-90" stroke="#5B3B22" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 74q-30-4-40 16M50 74q8-24 38-20M50 74q28-2 38 16M338 70q-28-6-40 12M338 70q4-26 36-24M338 70q30-2 40 18" stroke="#1F7A4D" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  if(t==='forest')s='<circle cx="310" cy="70" r="26" fill="#FFF6CF"/><path d="M0 150Q100 100 200 140T400 120V240H0z" fill="#4C9A5B"/><path d="M0 185Q120 140 240 180T400 165V240H0z" fill="#2F7A47"/><path d="M0 215Q140 185 260 210T400 200V240H0z" fill="#1F5E38"/><path d="M20 176q100-30 220 4M10 205q130-28 250 6" stroke="#6FB97B" stroke-width="2" fill="none" opacity=".7"/>';
+  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label||'')}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="240" fill="url(#${id})"/>${s}</svg>`;
+}
+
+/* photos: ids listed here are shown from photos/<id>.jpg, the rest keep the illustration */
+const PHOTOS=['goa','kerala','ladakh','rajasthan','andaman','bali','dubai','singapore','kyoto','himachal','hampi'];
+function art(p){return PHOTOS.includes(p.id)?`<img src="photos/${p.id}.jpg" alt="${esc(p.name)}" loading="lazy">`:scene(p.scene,p.name)}
+
+/* storage */
+let mem=[];
+let BK=[];
+function load(){try{const r=localStorage.getItem('wayfarer.bookings2');return r?JSON.parse(r):mem}catch(e){return mem}}
+function save(l){mem=l;try{localStorage.setItem('wayfarer.bookings2',JSON.stringify(l))}catch(e){}}
+
+/* saved trips (wishlist) */
+let savedMem=[];
+function getSaved(){try{const r=localStorage.getItem('wayfarer.saved');return r?JSON.parse(r):savedMem}catch(e){return savedMem}}
+function setSaved(l){savedMem=l;try{localStorage.setItem('wayfarer.saved',JSON.stringify(l))}catch(e){}}
+function isSaved(id){return getSaved().includes(id)}
+
+/* trips list */
+function durOk(p){return state.dur==='any'||(state.dur==='short'&&p.days<=4)||(state.dur==='mid'&&p.days>=5&&p.days<=6)||(state.dur==='long'&&p.days>=7)}
+function visible(){
+  const r=PKGS.filter(p=>(state.cat==='All'||p.cat===state.cat)&&(state.region==='All'||p.region===state.region)&&p.price<=state.budget&&durOk(p)&&(!state.saved||isSaved(p.id))&&(!state.q||(p.name+' '+p.place).toLowerCase().includes(state.q)));
+  const by={popular:(a,b)=>b.rating-a.rating,low:(a,b)=>a.price-b.price,high:(a,b)=>b.price-a.price,short:(a,b)=>a.days-b.days};
+  return r.sort(by[state.sort]);
+}
+function renderChips(){
+  $('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${state.cat===c}">${c}</button>`).join('')+`<button class="chip" data-saved="1" aria-pressed="${state.saved}">♥ Saved (${getSaved().length})</button>`;
+  $('#regions').innerHTML=REGIONS.map(c=>`<button class="chip" data-region="${c}" aria-pressed="${state.region===c}">${c}</button>`).join('');
+}
+function renderGrid(){
+  const list=visible();
+  $('#budget-out').textContent=state.budget>=130000?'any':'up to '+fmt(state.budget);
+  $('#result-count').textContent=list.length+(list.length===1?' trip':' trips');
+  $('#grid').innerHTML=list.length?list.map(p=>`
+    <article class="card">
+      <div class="art">${art(p)}<span class="tag">${p.cat}</span>${p.deal?`<span class="off flt">${p.deal}% off</span>`:''}<button class="heart" data-save="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="Save ${p.name}">♥</button></div>
+      <div class="cb">
+        <h3>${p.name}</h3>
+        <div class="place">${p.place}</div>
+        <div class="facts"><span>${p.days} days, ${p.days-1} nights</span><span class="star">★ ${p.rating.toFixed(1)}</span></div>
+        <div class="foot"><div class="price"><small>From, per person</small>${p.deal?`<s>${fmt(p.orig)}</s>`:''}${fmt(p.price)}</div><button class="btn sm" data-open="${p.id}">View trip</button></div>
+      </div>
+    </article>`).join(''):`<div class="empty"><strong>No trips match these filters.</strong><span>Raise the budget or clear a filter to see more.</span><button class="btn sm" id="reset">Clear filters</button></div>`;
+}
+
+/* modal */
+let lastFocus=null;
+const ov=$('#overlay');
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d}
+function nice(s){return new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function calc(p,a,c){const base=a*p.price+Math.round(c*p.price*0.7),gst=Math.round(base*0.05);return{base,gst,total:base+gst}}
+function openTrip(id){
+  const p=PKGS.find(x=>x.id===id);if(!p)return;
+  lastFocus=document.activeElement;
+  ov.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="m-art">${art(p)}<button class="x" id="m-close" aria-label="Close">✕</button></div>
+    <div class="m-body">
+      <div class="m-main">
+        <div><h2 id="m-title">${p.name}</h2><div class="place">${p.place} · ${p.days} days, ${p.days-1} nights · best ${p.best}</div></div>
+        <p style="margin:0">${p.blurb}</p>
+        <h3>Day by day</h3>
+        <ol class="days">${p.it.map((d,i)=>`<li><span class="d">Day ${i+1}</span><div><b>${d[0]}</b><span>${d[1]}</span></div></li>`).join('')}</ol>
+        <h3>Included</h3>
+        <ul class="inc">${p.inc.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>
+      <aside class="m-side" id="m-side"></aside>
+    </div></div>`;
+  ov.hidden=false;document.body.style.overflow='hidden';
+  sideView(p);$('#m-close').focus();
+}
+function closeModal(){ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function sideView(p){
+  $('#m-side').innerHTML=`<div class="price"><small>From, per person</small>${p.deal?`<s>${fmt(p.orig)}</s>`:''}${fmt(p.price)}</div>${p.deal?`<span class="off">${p.deal}% off</span>`:''}
+    <div class="facts"><span class="star">★ ${p.rating.toFixed(1)}</span><span>${p.days} days</span><span>${p.region}</span></div>
+    <button class="btn block" id="go-book">Book this trip</button>
+    <p class="fine">Children under 12 pay 70% of the adult price.</p>`;
+}
+function sideForm(p){
+  const minD=iso(addDays(7)),defD=iso(addDays(30));
+  $('#m-side').innerHTML=`<form id="bf" novalidate style="display:grid;gap:8px">
+    <h3>Traveller details</h3>
+    <div><label for="f-name">Full name</label><input id="f-name" autocomplete="name"><span class="err" id="e-name"></span></div>
+    <div><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email"><span class="err" id="e-email"></span></div>
+    <div><label for="f-phone">Mobile number</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel"><span class="err" id="e-phone"></span></div>
+    <div><label for="f-date">Travel date</label><input id="f-date" type="date" min="${minD}" value="${defD}"><span class="err" id="e-date"></span></div>
+    <div class="two"><div><label for="f-adults">Adults</label><input id="f-adults" type="number" min="1" max="10" value="2"></div><div><label for="f-kids">Children</label><input id="f-kids" type="number" min="0" max="6" value="0"></div></div>
+    <span class="err" id="e-pax"></span>
+    <div class="sum" id="sum"></div>
+    <button class="btn block" type="submit">Confirm booking</button>
+    <button class="btn ghost block" type="button" id="back">Back</button>
+    <p class="fine">No payment is taken now. Our team will contact you to arrange it.</p></form>`;
+  const upd=()=>{
+    const a=Math.max(0,parseInt($('#f-adults').value)||0),c=Math.max(0,parseInt($('#f-kids').value)||0),t=calc(p,a,c);
+    $('#sum').innerHTML=`<div><span>${a} adult${a===1?'':'s'}${c?`, ${c} child${c===1?'':'ren'}`:''}</span><span>${fmt(t.base)}</span></div><div><span>GST 5%</span><span>${fmt(t.gst)}</span></div><div class="t"><span>Total</span><span>${fmt(t.total)}</span></div>`;
+  };
+  upd();
+  ['f-adults','f-kids'].forEach(i=>$('#'+i).addEventListener('input',upd));
+  $('#back').onclick=()=>sideView(p);
+  $('#bf').addEventListener('submit',e=>{e.preventDefault();submitBooking(p)});
+  $('#f-name').focus();
+}
+async function submitBooking(p){
+  const v=i=>$('#'+i).value.trim(),errs={};
+  const name=v('f-name'),email=v('f-email'),digits=v('f-phone').replace(/\D/g,''),date=v('f-date');
+  const a=parseInt(v('f-adults'))||0,c=parseInt(v('f-kids'))||0;
+  if(name.length<2)errs.name='Enter the lead traveller’s name.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))errs.email='Enter a valid email, like name@example.com.';
+  if(digits.length<10||digits.length>13)errs.phone='Enter a mobile number with at least 10 digits.';
+  if(!date||date<iso(addDays(7)))errs.date='Pick a date at least 7 days from today.';
+  if(a<1||a>10||c<0||c>6)errs.pax='Choose 1 to 10 adults and 0 to 6 children.';
+  ['name','email','phone','date','pax'].forEach(k=>{$('#e-'+k).textContent=errs[k]||''});
+  const first=Object.keys(errs)[0];
+  if(first){const f=$('#f-'+(first==='pax'?'adults':first));f&&f.focus();return}
+  const btn=$('#bf button[type=submit]');btn.disabled=true;btn.textContent='Booking…';
+  let b;
+  try{b=await api('/api/bookings',{pkg:p.id,name,email,phone:v('f-phone'),date,adults:a,kids:c})}
+  catch(err){btn.disabled=false;btn.textContent='Confirm booking';$('#e-pax').textContent=err.message;return}
+  save([{id:b.id,email:email.toLowerCase()},...load()]);refreshBookings();
+  $('#m-side').innerHTML=`<div class="ok">Booking confirmed</div><div class="big">${b.id}</div>
+    <div class="sum"><div><span>Trip</span><span>${esc(p.name)}</span></div><div><span>Travel date</span><span>${nice(date)}</span></div><div><span>Travellers</span><span>${a} adult${a===1?'':'s'}${c?`, ${c} child${c===1?'':'ren'}`:''}</span></div><div class="t"><span>Total</span><span>${fmt(b.total)}</span></div></div>
+    <button class="btn block" id="see-bk">View my bookings</button><button class="btn ghost block" id="done">Close</button>
+    <p class="fine">Your booking is saved with us and a confirmation email is on its way. Our team will contact you about payment and documents. Keep this reference to find it later.</p>`;
+  toast('Booking '+b.id+' confirmed');
+}
+
+/* bookings view */
+async function refreshBookings(){const l=load();try{BK=l.length?await api('/api/bookings/lookup',{items:l}):[]}catch(e){}updateCount();if(location.hash==='#bookings')renderBookings()}
+function updateCount(){const n=BK.filter(b=>b.status==='Confirmed').length,el=$('#bk-count');el.textContent=n;el.hidden=!n}
+function renderBookings(){
+  const list=BK,el=$('#bk-list');
+  el.innerHTML=list.length?list.map(b=>{const p=PKGS.find(x=>x.id===b.pkg);const c=b.status==='Confirmed';
+    return `<article class="bk"><div><h3>${esc(p?p.name:'Trip')}</h3><div class="sub">${esc(b.id)} · ${nice(b.date)} · ${b.adults} adult${b.adults===1?'':'s'}${b.kids?`, ${b.kids} child${b.kids===1?'':'ren'}`:''} · ${esc(b.name)}</div></div>
+    <div class="row"><strong>${fmt(b.total)}</strong><span class="pill ${c?'c':'x'}">${b.status}</span>${c?`<button class="btn ghost sm" data-cancel="${esc(b.id)}">Cancel</button>`:''}</div></article>`}).join('')
+    :`<div class="empty"><strong>No bookings yet.</strong><span>Trips you book will appear here.</span><a class="btn sm" href="#trips" style="text-decoration:none">Browse trips</a></div>`;
+}
+
+/* ui helpers */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2600)}
+function route(){
+  const v=location.hash==='#bookings'?'bookings':location.hash==='#contact'?'contact':'trips';
+  ['trips','bookings','contact'].forEach(n=>{$('#view-'+n).hidden=n!==v;$('#nav-'+n).setAttribute('aria-current',n===v?'page':'false')});
+  if(v==='bookings')refreshBookings();
+  window.scrollTo(0,0);
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open]');
+  if(e.target===ov){closeModal();return}
+  if(!t)return;
+  if(t.dataset.cat){state.cat=t.dataset.cat;renderChips();renderGrid()}
+  else if(t.dataset.region){state.region=t.dataset.region;renderChips();renderGrid()}
+  else if(t.dataset.bg){window.wfBg&&window.wfBg(t.dataset.bg)}
+  else if(t.dataset.save){const id=t.dataset.save,l=getSaved();setSaved(l.includes(id)?l.filter(x=>x!==id):[...l,id]);renderChips();renderGrid()}
+  else if(t.dataset.saved){state.saved=!state.saved;renderChips();renderGrid()}
+  else if(t.dataset.scroll){const el=document.querySelector(t.dataset.scroll);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(t.dataset.open)openTrip(t.dataset.open);
+  else if(t.id==='m-close'||t.id==='done')closeModal();
+  else if(t.id==='go-book'){const id=PKGS.find(p=>$('#m-title').textContent===p.name);sideForm(id)}
+  else if(t.id==='see-bk'){closeModal();location.hash='#bookings'}
+  else if(t.id==='reset'){Object.assign(state,{cat:'All',region:'All',budget:130000,dur:'any',sort:'popular',q:'',saved:false});$('#q').value='';$('#budget').value=130000;$('#dur').value='any';$('#sort').value='popular';renderChips();renderGrid()}
+  else if(t.dataset.copy){
+    try{navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Copied'),()=>toast('Select the text to copy it'))}catch(err){toast('Select the text to copy it')}
+  }
+  else if(t.dataset.cancel){
+    if(t.dataset.armed){const bk=BK.find(x=>x.id===t.dataset.cancel);api('/api/bookings/cancel',{id:bk.id,email:bk.email}).then(()=>{refreshBookings();toast('Booking cancelled')},er=>toast(er.message))}
+    else{t.dataset.armed='1';t.textContent='Confirm cancel'}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeModal()});
+$('#q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();renderGrid()});
+$('#budget').addEventListener('input',e=>{state.budget=+e.target.value;renderGrid()});
+$('#dur').addEventListener('change',e=>{state.dur=e.target.value;renderGrid()});
+$('#sort').addEventListener('change',e=>{state.sort=e.target.value;renderGrid()});
+window.addEventListener('hashchange',route);
+
+function renderDeals(){
+  $('#dgrid').innerHTML=PKGS.filter(p=>p.deal).sort((a,b)=>b.deal-a.deal).map(p=>`<article class="deal"><div class="th">${art(p)}</div><div class="db"><span class="off">${p.deal}% off</span><strong>${p.name}</strong><span class="place">${p.days} days</span><div><s>${fmt(p.orig)}</s><strong>${fmt(p.price)}</strong></div><button class="btn sm" data-open="${p.id}">View trip</button></div></article>`).join('');
+}
+/* reviews: written by visitors, saved on this device only */
+let RV=[];
+function getRv(){return RV}
+async function loadRv(){try{RV=await api('/api/reviews')}catch(e){}renderRv()}
+function renderRv(){
+  const l=getRv();
+  $('#rvlist').innerHTML=l.length?l.map(r=>{const p=PKGS.find(x=>x.id===r.trip);return `<article class="rcard"><div class="rh"><strong>${esc(r.name)}</strong><span class="star">${'★'.repeat(r.rate)}${'☆'.repeat(5-r.rate)}</span></div><div class="place">${p?esc(p.name):'General'} · ${nice(r.created.slice(0,10))}</div><p style="margin:8px 0 0">${esc(r.msg)}</p></article>`}).join(''):`<div class="empty"><strong>No reviews yet.</strong><span>Travelled with us? Add the first one.</span></div>`;
+}
+$('#rvf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const n=$('#r-name').value.trim(),g=$('#r-msg').value.trim(),er={};
+  if(n.length<2)er.name='Enter your name.';
+  if(g.length<10)er.msg='Write at least a sentence so others know what to expect.';
+  ['name','msg'].forEach(k=>{$('#re-'+k).textContent=er[k]||''});
+  const f=Object.keys(er)[0];if(f){$('#r-'+f).focus();return}
+  try{await api('/api/reviews',{name:n,trip:$('#r-trip').value,rate:parseInt($('#r-rate').value)||5,msg:g})}catch(err){toast(err.message);return}
+  $('#rvf').reset();toast('Thanks! Your review will appear once our team approves it.');
+});
+$('#enq').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const n=$('#c-name').value.trim(),m=$('#c-email').value.trim(),g=$('#c-msg').value.trim(),er={};
+  if(n.length<2)er.name='Enter your name.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m))er.email='Enter a valid email, like name@example.com.';
+  if(g.length<5)er.msg='Write a short message so we know how to help.';
+  ['name','email','msg'].forEach(k=>{$('#ce-'+k).textContent=er[k]||''});
+  const f=Object.keys(er)[0];if(f){$('#c-'+f).focus();return}
+  try{await api('/api/enquiries',{name:n,email:m,msg:g,trip:$('#c-trip').value})}catch(err){$('#enq-note').textContent=err.message;return}
+  $('#enq-note').textContent='Thanks, '+n+'. We have your enquiry and will reply within one working day.';
+  $('#enq').reset();
+});
+/* spotlight that follows the pointer over a trip card */
+$('#grid').addEventListener('pointermove',e=>{
+  const c=e.target.closest('.card');if(!c)return;
+  const r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
+});
+/* animated background with four styles, picked in the footer */
+(function(){
+  const cv=$('#bg'),cx=cv.getContext&&cv.getContext('2d');if(!cx)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MODES=['stars','aurora','routes','off'];
+  let mode='stars';try{const m=localStorage.getItem('wayfarer.bg');if(MODES.includes(m))mode=m}catch(e){}
+  let W=0,H=0,raf=0,mx=-999,my=-999,pts=[],shoot=[],nodes=[],routes=[];
+  const glow=(x,y,r,c,a)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(0,0,W,H)};
+  const pt=(r,u)=>{const v=1-u;return[v*v*r.a.x+2*v*u*r.cx+u*u*r.b.x,v*v*r.a.y+2*v*u*r.cy+u*u*r.b.y]};
+  function build(){
+    const n=Math.max(40,Math.min(110,Math.round(W*H/15000)));pts=[];
+    for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1+Math.random()*1.6,c:i%3?'255,77,106':'52,211,153'});
+    const k=W<600?6:10;nodes=[];routes=[];
+    for(let i=0;i<k;i++)nodes.push({x:(.06+.88*((i*.618+.13)%1))*W,y:(.08+.84*((i*.382+.31)%1))*H});
+    for(let i=0;i<k;i++){const a=nodes[i],b=nodes[(i+3)%k];routes.push({a,b,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2-Math.hypot(b.x-a.x,b.y-a.y)*.25,sp:.00004+(i%4)*.00002,off:i/k,c:i%2?'52,211,153':'255,77,106'})}
+  }
+  function stars(){
+    glow(W*.15,H*.1,Math.max(W,H)*.4,'255,45,85',.14);
+    glow(W*.9,H*.9,Math.max(W,H)*.45,'16,140,84',.22);
+    for(const p of pts){
+      if(!reduce){p.x+=p.vx;p.y+=p.vy}
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);
+      if(d<130&&d>0){p.x+=dx/d*(130-d)*.02;p.y+=dy/d*(130-d)*.02}
+    }
+    cx.lineWidth=1;
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i];
+      for(let j=i+1;j<pts.length;j++){
+        const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<125){cx.strokeStyle=`rgba(${a.c},${(1-d/125)*.28})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
+      }
+      const dm=Math.hypot(a.x-mx,a.y-my);
+      if(dm<170){cx.strokeStyle=`rgba(255,77,106,${(1-dm/170)*.6})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}
+      cx.beginPath();cx.arc(a.x,a.y,a.r,0,6.283);cx.fillStyle=`rgba(${a.c},.9)`;cx.fill();
+    }
+    if(!reduce&&Math.random()<.006)shoot.push({x:W*.1+Math.random()*W*.9,y:-10,vx:-6-Math.random()*3,vy:3+Math.random()*2,life:1});
+    shoot=shoot.filter(s=>s.life>0&&s.x>-100&&s.y<H+100);
+    for(const s of shoot){
+      s.x+=s.vx;s.y+=s.vy;s.life-=.008;
+      const g=cx.createLinearGradient(s.x,s.y,s.x-s.vx*10,s.y-s.vy*10);
+      g.addColorStop(0,`rgba(255,255,255,${s.life})`);g.addColorStop(1,'rgba(255,255,255,0)');
+      cx.strokeStyle=g;cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(s.x-s.vx*10,s.y-s.vy*10);cx.stroke();
+    }
+  }
+  function aurora(t){
+    const L=[{c:'255,45,85',b:.28,a:.09,f:.004,s:.0004,al:.22},{c:'16,185,129',b:.42,a:.12,f:.003,s:-.0003,al:.2},{c:'255,45,85',b:.6,a:.08,f:.005,s:.0005,al:.14},{c:'16,185,129',b:.75,a:.1,f:.0035,s:-.00045,al:.16}];
+    cx.globalCompositeOperation='lighter';
+    for(const l of L){
+      const y0=H*l.b,amp=H*l.a;
+      cx.beginPath();cx.moveTo(0,H);
+      for(let x=0;x<=W;x+=12){const y=y0+Math.sin(x*l.f+t*l.s)*amp+Math.sin(x*l.f*2.3-t*l.s*1.4)*amp*.4;cx.lineTo(x,y)}
+      cx.lineTo(W,H);cx.closePath();
+      const g=cx.createLinearGradient(0,y0-amp,0,H);g.addColorStop(0,`rgba(${l.c},${l.al})`);g.addColorStop(1,`rgba(${l.c},0)`);
+      cx.fillStyle=g;cx.fill();
+    }
+    cx.globalCompositeOperation='source-over';
+  }
+  function flights(t){
+    glow(W*(.2+.08*Math.sin(t/9000)),H*(.15+.06*Math.cos(t/7000)),Math.max(W,H)*.45,'255,45,85',.2);
+    glow(W*(.85+.06*Math.cos(t/8000)),H*(.8+.07*Math.sin(t/10000)),Math.max(W,H)*.5,'16,140,84',.3);
+    routes.forEach(r=>{
+      cx.beginPath();cx.moveTo(r.a.x,r.a.y);cx.quadraticCurveTo(r.cx,r.cy,r.b.x,r.b.y);
+      cx.strokeStyle=`rgba(${r.c},.14)`;cx.setLineDash([4,7]);cx.lineWidth=1;cx.stroke();cx.setLineDash([]);
+      const u=(t*r.sp+r.off)%1;
+      for(let k=0;k<6;k++){const uu=u-k*.012;if(uu<0)continue;const p=pt(r,uu);cx.beginPath();cx.arc(p[0],p[1],2.6-k*.35,0,6.283);cx.fillStyle=`rgba(${r.c},${.85-k*.13})`;cx.fill()}
+    });
+    nodes.forEach((n,i)=>{const s=.5+.5*Math.sin(t/1200+i);cx.beginPath();cx.arc(n.x,n.y,2+s*1.5,0,6.283);cx.fillStyle=`rgba(242,242,238,${.25+s*.25})`;cx.fill()});
+  }
+  function frame(ts){
+    const t=ts||0;cx.clearRect(0,0,W,H);
+    if(mode==='stars')stars();else if(mode==='aurora')aurora(t);else if(mode==='routes')flights(t);
+    if(!reduce&&mode!=='off'&&!document.hidden)raf=requestAnimationFrame(frame);
+  }
+  function start(){cancelAnimationFrame(raf);if(reduce||mode==='off')frame(0);else raf=requestAnimationFrame(frame)}
+  function size(){const D=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);build();start()}
+  function paint(){document.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===mode)))}
+  window.wfBg=function(m){if(!MODES.includes(m))return;mode=m;try{localStorage.setItem('wayfarer.bg',m)}catch(e){}paint();start()};
+  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+  addEventListener('pointerout',e=>{if(!e.relatedTarget){mx=-999;my=-999}});
+  addEventListener('resize',size);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+  paint();size();
+})();
+async function boot(){
+  try{PKGS=await api('/api/trips')}catch(e){$('#grid').innerHTML='<div class="empty"><strong>We could not load trips.</strong><span>'+esc(e.message)+'</span></div>';return}
+  const opts=PKGS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('#r-trip').innerHTML='<option value="">General</option>'+opts;
+  $('#c-trip').innerHTML='<option value="">Not sure yet</option>'+opts;
+  renderDeals();renderChips();renderGrid();loadRv();refreshBookings();route();
+}
+$('#lk').addEventListener('submit',async e=>{
+  e.preventDefault();const id=$('#lk-id').value.trim().toUpperCase(),email=$('#lk-email').value.trim().toLowerCase();
+  const found=id&&email?await api('/api/bookings/lookup',{items:[{id,email}]}).catch(()=>[]):[];
+  if(!found.length){$('#lk-err').textContent='No booking matches that reference and email.';return}
+  $('#lk-err').textContent='';if(!load().some(b=>b.id===id))save([{id,email},...load()]);$('#lk').reset();refreshBookings();toast('Booking found');
+});
+boot();
+</script>
+
+</body></html>

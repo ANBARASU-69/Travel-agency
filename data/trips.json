@@ -1,0 +1,476 @@
+[
+ {
+  "id": "goa",
+  "name": "Goa Beach Escape",
+  "place": "North and South Goa",
+  "region": "India",
+  "cat": "Beach",
+  "days": 4,
+  "price": 18500,
+  "rating": 4.6,
+  "scene": "beach",
+  "best": "Nov to Feb",
+  "blurb": "Fort ramparts, beach shacks and the quiet end of the coast.",
+  "inc": [
+   "3 nights beach hotel",
+   "Daily breakfast",
+   "Airport transfers",
+   "Sunset cruise"
+  ],
+  "it": [
+   [
+    "Arrive and Calangute sunset",
+    "Airport pickup, hotel check-in, an evening on the beach and a shack dinner."
+   ],
+   [
+    "North Goa day",
+    "Fort Aguada, Anjuna flea market, Vagator cliffs and a sunset cruise on the Mandovi."
+   ],
+   [
+    "Old Goa and the south coast",
+    "Basilica of Bom Jesus, a Fontainhas walk, then Palolem’s quiet sands."
+   ],
+   [
+    "Free morning and departure",
+    "Late breakfast, a last swim and the transfer to the airport."
+   ]
+  ],
+  "deal": 15
+ },
+ {
+  "id": "kerala",
+  "name": "Kerala Backwater Cruise",
+  "place": "Kochi, Munnar, Alleppey",
+  "region": "India",
+  "cat": "Nature",
+  "days": 5,
+  "price": 24900,
+  "rating": 4.8,
+  "scene": "backwater",
+  "best": "Sep to Mar",
+  "blurb": "Tea hills, spice gardens and a night on a private houseboat.",
+  "inc": [
+   "4 nights hotels and houseboat",
+   "All breakfasts, houseboat meals",
+   "Private car",
+   "Kathakali show"
+  ],
+  "it": [
+   [
+    "Kochi arrival",
+    "Fort Kochi walk, Chinese fishing nets and an evening Kathakali show."
+   ],
+   [
+    "Munnar tea hills",
+    "Drive up to Munnar, tea estate visit and the Eravikulam viewpoint."
+   ],
+   [
+    "Thekkady",
+    "Spice plantation tour and an evening Kalaripayattu demonstration."
+   ],
+   [
+    "Alleppey houseboat",
+    "Board a private houseboat, lunch onboard and a cruise through the backwaters at dusk."
+   ],
+   [
+    "Kochi and departure",
+    "Disembark after breakfast and transfer to the airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "ladakh",
+  "name": "Ladakh Highway Circuit",
+  "place": "Leh, Nubra, Pangong",
+  "region": "India",
+  "cat": "Mountains",
+  "days": 7,
+  "price": 42500,
+  "rating": 4.9,
+  "scene": "mountain",
+  "best": "Jun to Sep",
+  "blurb": "High passes, monasteries and a lake that changes colour by the hour.",
+  "inc": [
+   "6 nights hotels and camps",
+   "Breakfast and dinner",
+   "Inner line permits",
+   "Oxygen backup"
+  ],
+  "it": [
+   [
+    "Land in Leh",
+    "A rest day to acclimatise, plus a short walk to Shanti Stupa."
+   ],
+   [
+    "Leh sights",
+    "Leh Palace, Thiksey and Hemis monasteries, and Shey Palace."
+   ],
+   [
+    "Nubra via Khardung La",
+    "Cross the 5,359 m pass and take a camel ride on the Hunder dunes."
+   ],
+   [
+    "Nubra to Pangong",
+    "Follow the Shyok river to Pangong Tso and settle into a lakeside camp."
+   ],
+   [
+    "Pangong sunrise",
+    "Sunrise on the lake, then back toward Leh over Chang La."
+   ],
+   [
+    "Sangam and Magnetic Hill",
+    "Indus and Zanskar confluence, Magnetic Hill and Gurudwara Pathar Sahib."
+   ],
+   [
+    "Departure",
+    "Morning transfer to Leh airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "rajasthan",
+  "name": "Rajasthan Royal Trail",
+  "place": "Jaipur, Jodhpur, Udaipur",
+  "region": "India",
+  "cat": "Heritage",
+  "days": 6,
+  "price": 31800,
+  "rating": 4.7,
+  "scene": "desert",
+  "best": "Oct to Mar",
+  "blurb": "Three palace cities, one private car and a lot of sandstone.",
+  "inc": [
+   "5 nights heritage hotels",
+   "Daily breakfast",
+   "Private car and driver",
+   "Fort entry tickets"
+  ],
+  "it": [
+   [
+    "Jaipur",
+    "Amber Fort, City Palace, Hawa Mahal and an evening in Bapu Bazaar."
+   ],
+   [
+    "Jaipur to Jodhpur",
+    "Drive via Pushkar and reach Mehrangarh Fort at sunset."
+   ],
+   [
+    "Jodhpur, the blue city",
+    "Old city walk, Jaswant Thada and the spice market."
+   ],
+   [
+    "Ranakpur to Udaipur",
+    "Ranakpur’s Jain temples, then onward to Udaipur."
+   ],
+   [
+    "Udaipur",
+    "City Palace, a boat ride on Lake Pichola and a rooftop dinner."
+   ],
+   [
+    "Departure",
+    "Transfer to Udaipur airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "andaman",
+  "name": "Andaman Island Hopper",
+  "place": "Port Blair, Havelock, Neil",
+  "region": "India",
+  "cat": "Beach",
+  "days": 5,
+  "price": 38900,
+  "rating": 4.7,
+  "scene": "beach",
+  "best": "Nov to Apr",
+  "blurb": "Clear water, coral and the most relaxed ferry schedule in India.",
+  "inc": [
+   "4 nights resorts",
+   "Daily breakfast",
+   "Inter-island ferries",
+   "Snorkelling session"
+  ],
+  "it": [
+   [
+    "Port Blair",
+    "Cellular Jail visit and the evening light and sound show."
+   ],
+   [
+    "Ferry to Havelock",
+    "Radhanagar Beach at sunset."
+   ],
+   [
+    "Elephant Beach",
+    "Snorkelling and an optional sea walk over the reef."
+   ],
+   [
+    "Neil Island",
+    "Bharatpur beach, Natural Bridge and the coral shallows."
+   ],
+   [
+    "Departure",
+    "Ferry back to Port Blair and your flight."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "bali",
+  "name": "Bali Temples and Terraces",
+  "place": "Ubud, Seminyak, Uluwatu",
+  "region": "International",
+  "cat": "Nature",
+  "days": 6,
+  "price": 56500,
+  "rating": 4.8,
+  "scene": "forest",
+  "best": "Apr to Oct",
+  "blurb": "Rice terraces in the morning, a fire dance on a cliff at dusk.",
+  "inc": [
+   "5 nights villa and hotel",
+   "Daily breakfast",
+   "Private driver",
+   "Kecak dance tickets"
+  ],
+  "it": [
+   [
+    "Arrive in Ubud",
+    "Villa check-in and an evening at Ubud Palace and the art market."
+   ],
+   [
+    "Rice terraces",
+    "Tegallalang terraces, a jungle swing and a coffee plantation tasting."
+   ],
+   [
+    "Temples",
+    "Tirta Empul and Gunung Kawi, then Tanah Lot at sunset."
+   ],
+   [
+    "Move to Seminyak",
+    "A waterfall stop on the way and an afternoon at a beach club."
+   ],
+   [
+    "Uluwatu",
+    "Uluwatu temple and the Kecak fire dance at dusk."
+   ],
+   [
+    "Departure",
+    "Breakfast and airport transfer."
+   ]
+  ],
+  "deal": 12
+ },
+ {
+  "id": "dubai",
+  "name": "Dubai City Break",
+  "place": "Dubai, UAE",
+  "region": "International",
+  "cat": "City",
+  "days": 4,
+  "price": 52000,
+  "rating": 4.5,
+  "scene": "city",
+  "best": "Nov to Mar",
+  "blurb": "Skyline, souks and a desert dinner, in four days.",
+  "inc": [
+   "3 nights city hotel",
+   "Daily breakfast",
+   "Desert safari with dinner",
+   "Burj Khalifa ticket"
+  ],
+  "it": [
+   [
+    "Arrive and Marina",
+    "Check in and take an evening dhow cruise on Dubai Marina."
+   ],
+   [
+    "Old and new Dubai",
+    "Dubai Frame, Al Fahidi, the gold souk and Burj Khalifa at night."
+   ],
+   [
+    "Desert safari",
+    "Dune drive, a camel ride and a barbecue dinner under the stars."
+   ],
+   [
+    "Departure",
+    "Late checkout, a stop at Dubai Mall and the airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "singapore",
+  "name": "Singapore and Sentosa",
+  "place": "Singapore",
+  "region": "International",
+  "cat": "City",
+  "days": 5,
+  "price": 61500,
+  "rating": 4.6,
+  "scene": "city",
+  "best": "Feb to Apr",
+  "blurb": "Hawker food, gardens and an island resort an MRT ride away.",
+  "inc": [
+   "4 nights central hotel",
+   "Daily breakfast",
+   "Sentosa pass",
+   "MRT travel card"
+  ],
+  "it": [
+   [
+    "Arrive",
+    "Hotel check-in and the Gardens by the Bay light show."
+   ],
+   [
+    "City icons",
+    "Merlion, Marina Bay, Chinatown and Little India."
+   ],
+   [
+    "Sentosa",
+    "Cable car, beaches and the theme parks."
+   ],
+   [
+    "Wildlife",
+    "Night Safari or River Wonders, your pick."
+   ],
+   [
+    "Departure",
+    "Orchard Road shopping and the airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "kyoto",
+  "name": "Kyoto and Osaka Classics",
+  "place": "Osaka, Nara, Kyoto",
+  "region": "International",
+  "cat": "Heritage",
+  "days": 7,
+  "price": 129000,
+  "rating": 4.9,
+  "scene": "forest",
+  "best": "Mar to Apr, Nov",
+  "blurb": "Shrines, bamboo and street food across Kansai.",
+  "inc": [
+   "6 nights hotels",
+   "Daily breakfast",
+   "Kansai rail pass",
+   "Tea ceremony"
+  ],
+  "it": [
+   [
+    "Arrive in Osaka",
+    "Dotonbori street food in the evening."
+   ],
+   [
+    "Osaka and Nara",
+    "Osaka Castle, then Nara’s deer park and Todai-ji."
+   ],
+   [
+    "To Kyoto",
+    "Fushimi Inari’s torii gates and a Gion evening walk."
+   ],
+   [
+    "Arashiyama",
+    "Bamboo grove, Tenryu-ji and Kinkaku-ji."
+   ],
+   [
+    "Tea and temples",
+    "A tea ceremony, Kiyomizu-dera and Nishiki Market."
+   ],
+   [
+    "Free day",
+    "Optional day trip to Himeji Castle."
+   ],
+   [
+    "Departure",
+    "Transfer to Kansai airport."
+   ]
+  ],
+  "deal": 0
+ },
+ {
+  "id": "himachal",
+  "name": "Himachal Snow Week",
+  "place": "Manali and Kasol",
+  "region": "India",
+  "cat": "Mountains",
+  "days": 6,
+  "price": 27500,
+  "rating": 4.6,
+  "scene": "mountain",
+  "best": "Dec to Feb",
+  "blurb": "Snow play in Solang, then river valleys in Parvati.",
+  "inc": [
+   "5 nights hotels",
+   "Breakfast and dinner",
+   "Delhi Volvo tickets",
+   "Snow gear hire"
+  ],
+  "it": [
+   [
+    "Delhi to Manali",
+    "Overnight Volvo from Delhi, arriving in Manali by morning."
+   ],
+   [
+    "Manali",
+    "Hadimba Temple, Old Manali cafes and Mall Road."
+   ],
+   [
+    "Solang and Atal Tunnel",
+    "Snow activities at Solang, then through the Atal Tunnel to Sissu."
+   ],
+   [
+    "To Kasol",
+    "Drive to the Parvati valley and a riverside stay."
+   ],
+   [
+    "Manikaran",
+    "Manikaran Sahib gurdwara and a short trek."
+   ],
+   [
+    "Return",
+    "Drive to Bhuntar for the flight or the overnight bus to Delhi."
+   ]
+  ],
+  "deal": 10
+ },
+ {
+  "id": "hampi",
+  "name": "Hampi and Coorg Weekend",
+  "place": "Hampi, Coorg",
+  "region": "India",
+  "cat": "Heritage",
+  "days": 3,
+  "price": 12900,
+  "rating": 4.5,
+  "scene": "desert",
+  "best": "Oct to Feb",
+  "blurb": "A short loop: boulder ruins first, coffee hills after.",
+  "inc": [
+   "2 nights stay",
+   "Daily breakfast",
+   "Cab for the loop",
+   "Coracle ride"
+  ],
+  "it": [
+   [
+    "Hampi ruins",
+    "Virupaksha Temple, Hampi Bazaar and the stone chariot at Vittala Temple."
+   ],
+   [
+    "Hampi to Coorg",
+    "A coracle ride on the Tungabhadra, then the drive to Coorg."
+   ],
+   [
+    "Coorg and return",
+    "Abbey Falls, a coffee estate walk and Dubare elephant camp before heading back."
+   ]
+  ],
+  "deal": 20
+ }
+]

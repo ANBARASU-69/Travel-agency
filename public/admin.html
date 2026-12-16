@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Staff panel · Wayfarer Holidays</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#dfe4ea;--pop:#e4572e;--ok:#1f8a5b;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18212a;--ink:#eef2f5;--mut:#95a3b0;--line:#2a3640;--pop:#ff7a52;--ok:#42c58b;--bad:#ff7b6b}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+nav button[aria-current=true]{background:var(--pop);border-color:var(--pop);color:#fff}
+.btn.pri{background:var(--pop);border-color:var(--pop);color:#fff}.btn.sm{padding:3px 9px;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:13px}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}tr:last-child td{border-bottom:0}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid currentColor}.Confirmed,.ok{color:var(--ok)}.Cancelled,.no{color:var(--bad)}.Completed{color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.login{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:10px}
+.login h1{margin:0 0 4px}.err{color:var(--bad);min-height:1.2em;font-size:13px}.mut{color:var(--mut)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h2{margin:0 0 12px}.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px}
+</style></head><body>
+<div id="app"></div><div class="toast" id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'₹'+Number(n).toLocaleString('en-IN');
+const when=s=>new Date(s).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const day=s=>new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2400)}
+async function api(url,body){
+  const o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+  const r=await fetch(url,o),d=await r.json().catch(()=>({}));
+  if(r.status===401&&!url.endsWith('/login')){login();throw new Error('signed out')}
+  if(!r.ok)throw new Error(d.error||'Error');return d;
+}
+let tab='dashboard',user='';
+const TABS=[['dashboard','Dashboard'],['bookings','Bookings'],['enquiries','Enquiries'],['reviews','Reviews'],['trips','Trips & prices'],['account','Account']];
+function login(msg=''){
+  app.innerHTML=`<form class="login" id="lf"><h1>Wayfarer staff</h1><span class="mut">Sign in to manage bookings.</span>
+  <input id="u" placeholder="Username" autocomplete="username" required><input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
+  <span class="err" id="le">${esc(msg)}</span><button class="btn pri">Sign in</button></form>`;
+  $('#u').focus();
+  $('#lf').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/login',{username:$('#u').value,password:$('#p').value});start()}catch(er){$('#le').textContent=er.message}};
+}
+async function start(){try{user=(await api('/api/admin/me')).user}catch{return login()}shell();show()}
+function shell(){
+  app.innerHTML=`<header><h1>Wayfarer Holidays · Staff</h1><nav>${TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('')}</nav>
+  <span class="mut">${esc(user)}</span><button class="btn sm" id="out">Sign out</button></header><main id="main"></main>`;
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()});
+  $('#out').onclick=async()=>{await api('/api/admin/logout',{}).catch(()=>{});login()};
+}
+async function show(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===tab));
+  try{await VIEWS[tab]($('#main'))}catch(e){if(e.message!=='signed out')$('#main').innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+const VIEWS={
+async dashboard(m){
+  const s=await api('/api/admin/stats');
+  m.innerHTML=`<h2>Overview</h2><div class="cards">
+  <div class="stat"><b>${s.confirmed}</b><span>Active bookings (${s.bookings} total)</span></div>
+  <div class="stat"><b>${fmt(s.revenue)}</b><span>Value of active bookings</span></div>
+  <div class="stat"><b>${s.newEnquiries}</b><span>Unanswered enquiries</span></div>
+  <div class="stat"><b>${s.pendingReviews}</b><span>Reviews awaiting approval</span></div></div>
+  <h2>Top trips</h2><div class="tbl"><table><tr><th>Trip</th><th>Bookings</th><th>Value</th></tr>
+  ${s.byTrip.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.bookings}</td><td>${fmt(t.revenue)}</td></tr>`).join('')||'<tr><td colspan=3 class="mut">No bookings yet.</td></tr>'}</table></div>`;
+},
+async bookings(m){
+  const all=await api('/api/admin/bookings');let f='All',q='';
+  const draw=()=>{
+    const rows=all.filter(b=>(f==='All'||b.status===f)&&(!q||(b.id+b.name+b.email+b.trip).toLowerCase().includes(q)));
+    $('#bt').innerHTML=rows.map(b=>`<tr><td><b>${esc(b.id)}</b><div class="mut">${when(b.created)}</div></td>
+    <td>${esc(b.trip)}<div class="mut">${day(b.date)} · ${b.adults}A${b.kids?' '+b.kids+'C':''}</div></td>
+    <td>${esc(b.name)}<div class="mut">${esc(b.email)}<br>${esc(b.phone)}</div></td><td>${fmt(b.total)}</td>
+    <td><select data-id="${esc(b.id)}" class="st">${['Confirmed','Completed','Cancelled'].map(s=>`<option${s===b.status?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td><input data-note="${esc(b.id)}" value="${esc(b.note)}" placeholder="Internal note" maxlength="1000"></td></tr>`).join('')||'<tr><td colspan=6 class="mut">No bookings.</td></tr>';
+  };
+  m.innerHTML=`<h2>Bookings</h2><div class="toolbar"><input id="bq" placeholder="Search name, email, reference"><select id="bf"><option>All</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select>
+  <a class="btn" href="#" id="csv">Export CSV</a></div><div class="tbl"><table><tr><th>Ref</th><th>Trip</th><th>Customer</th><th>Total</th><th>Status</th><th>Note</th></tr><tbody id="bt"></tbody></table></div>`;
+  draw();
+  $('#bq').oninput=e=>{q=e.target.value.toLowerCase();draw()};$('#bf').onchange=e=>{f=e.target.value;draw()};
+  $('#bt').onchange=async e=>{const id=e.target.dataset.id||e.target.dataset.note;if(!id)return;
+    const body=e.target.dataset.id?{status:e.target.value}:{note:e.target.value};
+    try{await api('/api/admin/bookings/'+encodeURIComponent(id),body);const b=all.find(x=>x.id===id);Object.assign(b,body);toast('Saved')}catch(er){toast(er.message)}};
+  $('#csv').onclick=e=>{e.preventDefault();const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    const csv=[['Ref','Trip','Travel date','Adults','Children','Name','Email','Phone','Total','Status','Booked'],...all.map(b=>[b.id,b.trip,b.date,b.adults,b.kids,b.name,b.email,b.phone,b.total,b.status,b.created])].map(r=>r.map(cell).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bookings.csv';a.click()};
+},
+async enquiries(m){
+  const l=await api('/api/admin/enquiries');
+  m.innerHTML=`<h2>Enquiries</h2><div class="tbl"><table><tr><th>From</th><th>Message</th><th></th></tr>${l.map(e=>`<tr><td><b>${esc(e.name)}</b><div class="mut"><a href="mailto:${esc(e.email)}">${esc(e.email)}</a><br>${when(e.created)}</div></td>
+  <td>${e.trip?'<div class="mut">About: '+esc(e.trip)+'</div>':''}${esc(e.message)}</td>
+  <td><label><input type="checkbox" data-id="${e.id}"${e.handled?' checked':''}> Handled</label></td></tr>`).join('')||'<tr><td colspan=3 class="mut">No enquiries.</td></tr>'}</table></div>`;
+  m.onchange=async e=>{if(e.target.dataset.id)try{await api('/api/admin/enquiries/'+e.target.dataset.id,{handled:e.target.checked});toast('Saved')}catch(er){toast(er.message)}};
+},
+async reviews(m){
+  const l=await api('/api/admin/reviews');
+  m.innerHTML=`<h2>Reviews</h2><p class="mut">New reviews stay hidden until you approve them.</p><div class="tbl"><table><tr><th>Reviewer</th><th>Review</th><th></th></tr>${l.map(r=>`<tr><td><b>${esc(r.name)}</b><div class="mut">${'★'.repeat(r.rate)}${'☆'.repeat(5-r.rate)}<br>${esc(r.trip||'General')}</div></td>
+  <td>${esc(r.msg)}</td><td class="row"><span class="${r.approved?'ok':'no'}">${r.approved?'Live':'Hidden'}</span>
+  <button class="btn sm" data-a="${r.id}" data-v="${r.approved?0:1}">${r.approved?'Hide':'Approve'}</button><button class="btn sm" data-d="${r.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan=3 class="mut">No reviews.</td></tr>'}</table></div>`;
+  m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    try{if(b.dataset.a)await api('/api/admin/reviews/'+b.dataset.a,{approved:+b.dataset.v});else if(b.dataset.d&&confirm('Delete this review permanently?'))await api('/api/admin/reviews/'+b.dataset.d,{delete:true});else return;show()}catch(er){toast(er.message)}};
+},
+async trips(m){
+  const l=await api('/api/admin/trips');
+  m.innerHTML=`<h2>Trips & prices</h2><p class="mut">Price is per adult before any discount. Changes show on the website straight away and apply to new bookings only.</p>
+  <div class="tbl"><table><tr><th>Trip</th><th>Base price (₹)</th><th>Discount %</th><th>Listed</th><th></th></tr>${l.map(t=>`<tr data-id="${t.id}"><td>${esc(t.name)}<div class="mut">${t.days} days · ${esc(t.cat)}</div></td>
+  <td><input type="number" class="p" min="1000" value="${t.price}" style="width:110px"></td><td><input type="number" class="d" min="0" max="90" value="${t.deal}" style="width:70px"></td>
+  <td><input type="checkbox" class="a"${t.active?' checked':''}></td><td><button class="btn sm pri">Save</button></td></tr>`).join('')}</table></div>`;
+  m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('tr');
+    try{await api('/api/admin/trips/'+r.dataset.id,{price:r.querySelector('.p').value,deal:r.querySelector('.d').value,active:r.querySelector('.a').checked});toast('Saved')}catch(er){toast(er.message)}};
+},
+async account(m){
+  m.innerHTML=`<h2>Account</h2><form id="pf" class="login" style="margin:0"><b>Change password</b><input id="cur" type="password" placeholder="Current password" autocomplete="current-password" required>
+  <input id="nw" type="password" placeholder="New password (10+ characters)" autocomplete="new-password" required minlength="10"><span class="err" id="pe"></span><button class="btn pri">Update password</button></form>`;
+  $('#pf').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/password',{current:$('#cur').value,next:$('#nw').value});$('#pf').reset();toast('Password updated')}catch(er){$('#pe').textContent=er.message}};
+}};
+start();
+</script></body></html>

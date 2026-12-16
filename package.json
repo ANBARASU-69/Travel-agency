@@ -1,0 +1,9 @@
+{
+  "name": "wayfarer-holidays",
+  "version": "1.0.0",
+  "description": "Wayfarer Holidays: booking site with a Node.js server, SQLite database and staff admin panel",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js", "set-password": "node set-password.js" },
+  "engines": { "node": ">=22.13" },
+  "license": "UNLICENSED"
+}
