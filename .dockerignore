@@ -1,0 +1,6 @@
+.git
+.github
+data/wayfarer.db*
+data/outbox.log
+node_modules
+*.md
