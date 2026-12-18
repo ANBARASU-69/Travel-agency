@@ -14,6 +14,6 @@
 - [x] Pushed to GitHub
 
 ## Phase 2: Image registry
-- [ ] Docker Hub account
-- [ ] Push the image by hand
+- [x] Docker Hub account
+- [x] Push the image by hand
 - [ ] GitHub Actions builds and pushes on every push
