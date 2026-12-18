@@ -10,8 +10,8 @@
 - [x] docker build -t wayfarer .
 - [x] Container runs on localhost:8070 (port 8070:8080)
 - [x] API answers: /api/admin/me returns 401
-- [ ] Booking survives docker restart
-- [ ] Pushed to GitHub
+- [x] Booking survives docker restart
+- [x] Pushed to GitHub
 
 ## Phase 2: Image registry
 - [ ] Docker Hub account
