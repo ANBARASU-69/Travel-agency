@@ -17,3 +17,43 @@
 - [x] Docker Hub account
 - [x] Push the image by hand
 - [x] GitHub Actions builds and pushes on every push
+
+## Phase 3: Jenkins + Trivy
+- [ ] jenkins/Dockerfile created
+- [ ] Jenkins running in Docker (localhost:8081)
+- [ ] Docker Hub credentials stored in Jenkins
+- [ ] Jenkinsfile: checkout, test, build, Trivy scan, push
+- [ ] Pipeline fails on HIGH or CRITICAL vulnerabilities
+- [ ] A push triggers a build
+
+## Phase 4: AWS basics
+- [ ] Account, MFA on root user
+- [ ] Billing alert and budget
+- [ ] IAM user for daily work
+- [ ] AWS CLI configured
+- [ ] S3 bucket and DynamoDB table for Terraform state
+
+## Phase 5: Terraform
+- [ ] EC2, security group, key pair, Elastic IP from code
+- [ ] terraform destroy works cleanly
+
+## Phase 6: Ansible, Nginx, HTTPS
+- [ ] Playbook installs Docker and runs the image
+- [ ] Nginx and HTTPS (needs a domain)
+- [ ] Backup of wayfarer.db to S3
+
+## Phase 7: Monitoring and logging
+- [ ] Prometheus, Grafana, alerts, Loki
+
+## Phase 8: Kubernetes
+- [ ] Local cluster, deployment, service, volume, probes
+
+## Phase 9: Helm
+- [ ] Helm chart
+
+## Phase 10: ArgoCD
+- [ ] Git change updates the cluster
+
+## Phase 11: Join it all up
+- [ ] One push goes all the way to AWS
+- [ ] README with architecture diagram
