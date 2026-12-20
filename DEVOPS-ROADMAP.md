@@ -27,8 +27,8 @@
 - [x] A push triggers a build
 
 ## Phase 4: AWS basics
-- [ ] Account, MFA on root user
-- [ ] Billing alert and budget
+- [x] Account, MFA on root user
+- [x] Billing alert and budget
 - [ ] IAM user for daily work
 - [ ] AWS CLI configured
 - [ ] S3 bucket and DynamoDB table for Terraform state
