@@ -49,3 +49,4 @@ SQLite is perfect for one server; if you ever need several servers, move to Post
     lib/mailer.js    email hook           data/trips.json   starting trip data
     public/          index.html (site), admin.html (staff panel), photos/
     test.js          end-to-end tests
+
