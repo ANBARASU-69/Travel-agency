@@ -21,9 +21,9 @@
 ## Phase 3: Jenkins + Trivy
 - [x] jenkins/Dockerfile created
 - [x] Jenkins running in Docker (localhost:8081)
-- [ ] Docker Hub credentials stored in Jenkins
-- [ ] Jenkinsfile: checkout, test, build, Trivy scan, push
-- [ ] Pipeline fails on HIGH or CRITICAL vulnerabilities
+- [x] Docker Hub credentials stored in Jenkins
+- [x] Jenkinsfile: checkout, test, build, Trivy scan, push
+- [x] Pipeline fails on HIGH or CRITICAL vulnerabilities
 - [ ] A push triggers a build
 
 ## Phase 4: AWS basics
