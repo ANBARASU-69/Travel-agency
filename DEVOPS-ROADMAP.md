@@ -24,7 +24,7 @@
 - [x] Docker Hub credentials stored in Jenkins
 - [x] Jenkinsfile: checkout, test, build, Trivy scan, push
 - [x] Pipeline fails on HIGH or CRITICAL vulnerabilities
-- [ ] A push triggers a build
+- [x] A push triggers a build
 
 ## Phase 4: AWS basics
 - [ ] Account, MFA on root user
