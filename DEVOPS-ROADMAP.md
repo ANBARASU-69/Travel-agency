@@ -19,8 +19,8 @@
 - [x] GitHub Actions builds and pushes on every push
 
 ## Phase 3: Jenkins + Trivy
-- [ ] jenkins/Dockerfile created
-- [ ] Jenkins running in Docker (localhost:8081)
+- [x] jenkins/Dockerfile created
+- [x] Jenkins running in Docker (localhost:8081)
 - [ ] Docker Hub credentials stored in Jenkins
 - [ ] Jenkinsfile: checkout, test, build, Trivy scan, push
 - [ ] Pipeline fails on HIGH or CRITICAL vulnerabilities
