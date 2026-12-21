@@ -29,9 +29,9 @@
 ## Phase 4: AWS basics
 - [x] Account, MFA on root user
 - [x] Billing alert and budget
-- [ ] IAM user for daily work
-- [ ] AWS CLI configured
-- [ ] S3 bucket and DynamoDB table for Terraform state
+- [x] IAM user for daily work
+- [x] AWS CLI configured
+- [x] S3 bucket and DynamoDB table for Terraform state
 
 ## Phase 5: Terraform
 - [ ] EC2, security group, key pair, Elastic IP from code
