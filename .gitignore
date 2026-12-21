@@ -2,3 +2,8 @@ data/wayfarer.db*
 data/outbox.log
 node_modules/
 .env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.pem
