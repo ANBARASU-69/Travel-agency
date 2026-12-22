@@ -1,0 +1,33 @@
+- name: Nightly database backup to S3
+  hosts: wayfarer
+  become: true
+  vars:
+    container: wayfarer
+  tasks:
+    - name: Install the AWS CLI
+      community.general.snap:
+        name: aws-cli
+        classic: true
+
+    - name: Backup script
+      ansible.builtin.copy:
+        dest: /usr/local/bin/wayfarer-backup.sh
+        mode: "0750"
+        content: |
+          #!/bin/bash
+          set -euo pipefail
+          TS=$(date -u +%Y%m%d-%H%M%S)
+          docker exec {{ container }} rm -f /data/backup.db
+          docker exec {{ container }} node --no-warnings -e "const {DatabaseSync}=require('node:sqlite');new DatabaseSync('/data/wayfarer.db').exec(\"VACUUM INTO '/data/backup.db'\")"
+          docker cp {{ container }}:/data/backup.db /tmp/wayfarer-$TS.db
+          docker exec {{ container }} rm -f /data/backup.db
+          /snap/bin/aws s3 cp /tmp/wayfarer-$TS.db s3://{{ backup_bucket }}/db/wayfarer-$TS.db --sse AES256 --region ap-south-1
+          rm -f /tmp/wayfarer-$TS.db
+          echo "backup $TS ok"
+
+    - name: Run the backup every night at 02:00
+      ansible.builtin.cron:
+        name: wayfarer backup
+        hour: "2"
+        minute: "0"
+        job: /usr/local/bin/wayfarer-backup.sh >> /var/log/wayfarer-backup.log 2>&1

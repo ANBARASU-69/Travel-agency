@@ -1,0 +1,84 @@
+- name: Set up Wayfarer server
+  hosts: wayfarer
+  become: true
+  vars_prompt:
+    - name: admin_password
+      prompt: "Staff login password for the Wayfarer admin panel"
+      private: true
+  vars:
+    image: anbarasu12/wayfarer:latest
+  tasks:
+    - name: Install Docker and Nginx
+      ansible.builtin.apt:
+        name: [docker.io, nginx]
+        state: present
+        update_cache: true
+
+    - name: Docker is running and starts on boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Check if the container exists
+      ansible.builtin.command: docker inspect wayfarer
+      register: wf
+      failed_when: false
+      changed_when: false
+
+    - name: Pull the image
+      ansible.builtin.command: docker pull {{ image }}
+      when: wf.rc != 0
+      changed_when: true
+
+    - name: Run Wayfarer
+      ansible.builtin.command: >
+        docker run -d --name wayfarer --restart unless-stopped
+        -p 127.0.0.1:8080:8080 -v wayfarer-data:/data
+        -e TRUST_PROXY=1 -e ADMIN_USER=admin -e ADMIN_PASSWORD={{ admin_password | quote }}
+        {{ image }}
+      when: wf.rc != 0
+      no_log: true
+      changed_when: true
+
+    - name: Nginx site for Wayfarer
+      ansible.builtin.copy:
+        dest: /etc/nginx/sites-available/wayfarer
+        content: |
+          server {
+            listen 80 default_server;
+            server_name _;
+            client_max_body_size 1m;
+            location / {
+              proxy_pass http://127.0.0.1:8080;
+              proxy_set_header Host $host;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+            }
+          }
+      notify: Reload nginx
+
+    - name: Enable the site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/wayfarer
+        dest: /etc/nginx/sites-enabled/wayfarer
+        state: link
+      notify: Reload nginx
+
+    - name: Remove the default site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Nginx running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

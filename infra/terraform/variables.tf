@@ -10,3 +10,8 @@ variable "instance_type" {
   type    = string
   default = "t3.micro"
 }
+
+variable "backup_bucket" {
+  description = "Globally unique name for the database backup bucket"
+  type        = string
+}
