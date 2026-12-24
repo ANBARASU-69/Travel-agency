@@ -1,0 +1,17 @@
+groups:
+  - name: wayfarer
+    rules:
+      - alert: WayfarerDown
+        expr: probe_success{job="wayfarer-site"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Wayfarer site is down"
+      - alert: WayfarerSlow
+        expr: probe_duration_seconds{job="wayfarer-site"} > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wayfarer responds slowly (over 1 second)"

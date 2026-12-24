@@ -43,7 +43,9 @@
 - [ ] Backup of wayfarer.db to S3
 
 ## Phase 7: Monitoring and logging
-- [ ] Prometheus, Grafana, alerts, Loki
+- [x] Prometheus and Grafana dashboard (uptime, response time)
+- [x] Alert fires when the site is down
+- [ ] Loki for container logs
 
 ## Phase 8: Kubernetes
 - [ ] Local cluster, deployment, service, volume, probes
