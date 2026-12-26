@@ -34,11 +34,11 @@
 - [x] S3 bucket and DynamoDB table for Terraform state
 
 ## Phase 5: Terraform
-- [ ] EC2, security group, key pair, Elastic IP from code
-- [ ] terraform destroy works cleanly
+- [x] EC2, security group, key pair, Elastic IP from code
+- [x] terraform destroy works cleanly
 
 ## Phase 6: Ansible, Nginx, HTTPS
-- [ ] Playbook installs Docker and runs the image
+- [x] Playbook installs Docker and runs the image
 - [ ] Nginx and HTTPS (needs a domain)
 - [ ] Backup of wayfarer.db to S3
 
