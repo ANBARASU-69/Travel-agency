@@ -1,0 +1,21 @@
+image:
+  repository: anbarasu12/wayfarer
+  tag: latest
+  pullPolicy: IfNotPresent
+
+containerPort: 8080
+adminUser: admin
+existingSecret: wayfarer-secret
+
+service:
+  port: 80
+
+storage:
+  size: 1Gi
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
