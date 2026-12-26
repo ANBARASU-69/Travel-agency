@@ -48,7 +48,10 @@
 - [ ] Loki for container logs
 
 ## Phase 8: Kubernetes
-- [ ] Local cluster, deployment, service, volume, probes
+- [x] Local kind cluster, Deployment and Service
+- [x] PersistentVolumeClaim keeps the data after a pod restart
+- [x] Readiness and liveness probes on /api/trips
+- [ ] Ingress to reach the site
 
 ## Phase 9: Helm
 - [ ] Helm chart
