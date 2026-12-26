@@ -39,7 +39,8 @@
 
 ## Phase 6: Ansible, Nginx, HTTPS
 - [x] Playbook installs Docker and runs the image
-- [ ] Nginx and HTTPS (needs a domain)
+- [x] Nginx reverse proxy tested on the server
+- [x] HTTPS with a domain (needs a domain)
 - [ ] Backup of wayfarer.db to S3
 
 ## Phase 7: Monitoring and logging
