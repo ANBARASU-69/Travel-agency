@@ -1,4 +1,13 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<div id="ny-banner" style="display:none;background:#e4572e;color:#fff;text-align:center;padding:10px 16px;font-weight:600">
+  New Year Offer: save on selected trips. Book before 15 January 2027.
+</div>
+<script>
+(function(){
+  var end = new Date("2027-01-15T23:59:59+05:30");
+  if (new Date() <= end) { document.getElementById("ny-banner").style.display = "block"; }
+})();
+</script>
 <title>Wayfarer Holidays</title>
 <meta name="claude:search" content="A travel agency web app. Browse eleven holiday packages across India and abroad, filter by category, budget and duration, read the day-by-day itinerary, and book a trip with a traveller form and live price total. Bookings are listed under My bookings. Looks like a holiday booking site such as MakeMyTrip or Thomas Cook.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -223,7 +232,7 @@ main{position:relative;z-index:1}
       </section>
 
       <section class="sec" aria-labelledby="d-title">
-        <h2 id="d-title">Winter deals</h2>
+        <h2 id="d-title">New Year offers</h2>
         
         <div class="dgrid" id="dgrid"></div>
       </section>
@@ -286,9 +295,20 @@ main{position:relative;z-index:1}
         <details><summary>How is the price worked out?</summary><p>Prices are per person. Children under 12 pay 70% of the adult price, and 5% GST is added at checkout. The total updates as you change the number of travellers.</p></details>
         <details><summary>How far ahead can I book?</summary><p>Choose a travel date at least 7 days from today.</p></details>
         <details><summary>What is included in a trip?</summary><p>Each trip page lists what is included. Anything that is not listed there is not part of the package.</p></details>
-        <details><summary>Can I cancel or change a booking?</summary><p>You can cancel from My bookings. To change dates or ask about refunds, use the Contact page.</p></details>
+        <details><summary>Can I cancel or change a booking?</summary><p>You can cancel from My bookings. Refunds depend on how far ahead you cancel, as set out in the Cancellation and refund policy on this page. To change dates, use the Contact page.</p></details>
         <details><summary>Is payment taken online?</summary><p>Not in this demo version. Confirming a booking saves it on this device and nothing is charged.</p></details>
         <details><summary>Where are my bookings and saved trips kept?</summary><p>In this browser, on this device. They will not appear on another phone or computer.</p></details>
+      </section>
+
+      <section class="sec" id="policy" aria-labelledby="p-title">
+        <h2 id="p-title">Cancellation and refund policy</h2>
+        <p class="fine">Please read this before you book. The days are counted from the day you cancel to the first day of travel.</p>
+        <details><summary>How much is refunded?</summary><p>30 days or more before travel: 90% of the amount paid. 15 to 29 days: 50%. 7 to 14 days: 25%. Less than 7 days: no refund.</p></details>
+        <details><summary>How do I cancel?</summary><p>Cancel from My bookings, or contact us with your booking reference. The date we receive your request is the cancellation date.</p></details>
+        <details><summary>When do I get my refund?</summary><p>Approved refunds are returned to the original payment method within 7 to 10 working days.</p></details>
+        <details><summary>Can I change my travel dates instead?</summary><p>Yes, subject to availability. Contact us at least 7 days before travel. A date change may change the price.</p></details>
+        <details><summary>What if Wayfarer Holidays cancels the trip?</summary><p>If we cancel a trip, you can choose a full refund or a different date or destination.</p></details>
+        <p class="fine">Third-party costs that cannot be recovered, such as non-refundable flights or hotel deposits, may be deducted. Offer prices follow the same policy.</p>
       </section>
 
       <section class="sec" aria-labelledby="r-title">
